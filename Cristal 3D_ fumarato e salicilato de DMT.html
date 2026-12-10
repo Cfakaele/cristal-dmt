@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cristal 3D: fumarato e salicilato de DMT</title>
+<meta name="claude:search" content="Modelo 3D interativo e esquemático de um cristal de sal de DMT. Bolas e bastões mostram cátions de DMT (núcleo de indol com cadeia de amônio) e ânions fumarato ou salicilato em duas camadas. Arraste para girar, use a roda para ampliar e o controle de temperatura relativa para passar do cristal ao estado desordenado, com pontes N–H···O tracejadas.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f4ef;--fg:#1d2430;--mut:#6a7280;--card:#fbfaf6;--bd:#d8d4c8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1015;--fg:#e6eaf1;--mut:#8f98a8;--card:#12161d;--bd:#252c38}}
+:root[data-theme="dark"]{--bg:#0d1015;--fg:#e6eaf1;--mut:#8f98a8;--card:#12161d;--bd:#252c38}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px 16px}
+.wrap{max-width:860px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.hd{display:flex;justify-content:space-between;padding:14px 18px 0;font-size:12px;letter-spacing:.04em;color:var(--mut)}
+canvas{display:block;width:100%;touch-action:none;cursor:grab}
+.ctl{padding:4px 18px 10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px}
+.ctl input{flex:1;min-width:140px;accent-color:var(--fg)}
+.seg{display:flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;padding:6px 14px;border:0;background:transparent;color:var(--mut);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--card)}
+.ft{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 18px 14px;font-size:12px;color:var(--mut)}
+.ft b{color:var(--fg);font-weight:600}
+.leg{margin:16px 2px 0;font-size:13px;color:var(--mut)}
+.leg b{color:var(--fg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+<div class="hd"><span>Fig 2</span><span id="ttl">Fumarato de DMT em 3D</span></div>
+<canvas id="cv" role="img" aria-label="Modelo 3D de bolas e bastões de um cristal de sal de DMT, que gira ao arrastar"></canvas>
+<div class="ctl"><div class="seg" role="group" aria-label="Sal"><button type="button" id="bf" aria-pressed="true">Fumarato</button><button type="button" id="bs" aria-pressed="false">Salicilato</button></div></div>
+<div class="ctl"><label for="T">Temperatura relativa</label><input id="T" type="range" min="0" max="100" value="0"></div>
+<div class="ft"><span>Arraste para girar · roda do mouse ou pinça para ampliar</span><span>Ordem <b id="ro">100%</b></span></div>
+</div>
+<p class="leg"><b>Cores:</b> cinza = carbono, azul = nitrogênio (a esfera maior é o N+ da cadeia), vermelho = oxigênio. Linhas tracejadas = ligações N–H···O. Esquema ilustrativo: anéis planos, cadeia simplificada, sem coordenadas cristalográficas reais. A estrutura determinada do fumarato e do salicilato de DMT não foi usada, e a “temperatura” é relativa.</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var TH=THREE,k=.28,TAU=Math.PI*2,dark=matchMedia("(prefers-color-scheme: dark)").matches&&document.documentElement.dataset.theme!=="light";
+var cv=document.getElementById("cv"),ren=new TH.WebGLRenderer({canvas:cv,antialias:true,alpha:true}),sc=new TH.Scene(),cam=new TH.PerspectiveCamera(40,1,1,300);
+ren.setPixelRatio(Math.min(devicePixelRatio,1.5));
+sc.add(new TH.AmbientLight(0xffffff,.65));var dl=new TH.DirectionalLight(0xffffff,.9);dl.position.set(8,16,12);sc.add(dl);
+var root=new TH.Group();sc.add(root);root.rotation.set(.5,.6,0);
+function mat(c){return new TH.MeshStandardMaterial({color:c,roughness:.45,metalness:.05})}
+var MC={C:mat(dark?0xb9c1cf:0x3a4250),N:mat(0x4a7bd8),O:mat(0xd9534f)},BM=mat(dark?0x8b95a6:0x6b7482);
+var sph=new TH.SphereGeometry(1,20,14),cyl=new TH.CylinderGeometry(1,1,1,10,1);
+var hx=function(c,u,i){return[c,u+5*Math.cos((30+60*i)*Math.PI/180),5*Math.sin((30+60*i)*Math.PI/180)]},uo=-4.5,CAT={a:[],b:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,8],[8,7],[7,6],[6,5],[8,9],[9,10],[10,11],[11,12],[11,13]],o:[]};
+for(var i=0;i<6;i++)CAT.a.push(hx("C",uo,i));
+CAT.a.push(["N",uo+9.08,-4.04],["C",uo+12.02,0],["C",uo+9.08,4.04],["C",uo+11.2,7.9],["C",uo+9.08,11.7],["N",uo+11.2,15.5,1],["C",uo+6.9,18],["C",uo+15.5,18]);
+var FUM={a:[["C",-6.5,-1.25],["C",-2.17,1.25],["C",2.17,-1.25],["C",6.5,1.25],["O",-8.67,1.25],["O",-8.67,-3.75],["O",8.67,3.75],["O",8.67,-1.25]],b:[[0,1],[1,2],[2,3],[0,4],[0,5],[3,6],[3,7]],o:[4,5,6,7]};
+var SAL={a:[],b:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,6],[6,7],[6,8],[1,9]],o:[7,8,9]};
+for(i=0;i<6;i++)SAL.a.push(["C",-5+5*Math.cos(i*Math.PI/3),5*Math.sin(i*Math.PI/3)]);
+SAL.a.push(["C",5,0],["O",7.5,4.33],["O",7.5,-4.33],["O",0,8.66]);
+function make(d){var g=new TH.Group(),P=d.a.map(function(a){var m=new TH.Mesh(sph,MC[a[0]]);m.scale.setScalar(a[3]?.55:a[0]==="C"?.32:.38);m.position.set(a[1]*k,0,a[2]*k);g.add(m);return m});
+d.b.forEach(function(b){var p=P[b[0]].position,q=P[b[1]].position,v=q.clone().sub(p),m=new TH.Mesh(cyl,BM);m.scale.set(.09,v.length(),.09);m.position.copy(p).add(q).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new TH.Vector3(0,1,0),v.clone().normalize());g.add(m)});
+return{g:g,P:P,d:d}}
+var gx=[-45,-15,15,45],gy=[-20,20],mode="fum",U=[],seed=7,hb;
+function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+function clear(){U.forEach(function(u){root.remove(u.g)});U=[];if(hb)root.remove(hb)}
+function build(){clear();seed=7;var n=0;
+for(var L=0;L<2;L++){var o=L?5:0,o2=L?3:0;
+function add(def,x,y,cat,flip){var m=make(def);root.add(m.g);U.push({g:m.g,P:m.P,d:def,cat:cat,L:L,x:(x+o)*k,z:(y+o2)*k,flip:flip,r:[(rnd()*2-1)*1.2,(rnd()*2-1)*Math.PI,(rnd()*2-1)*1.2],ph:rnd()*TAU})}
+gx.forEach(function(x,i){gy.forEach(function(y,j){
+var cat=mode==="fum"||(i+j+L)%2===0;
+if(cat)add(CAT,x,y,true,mode==="fum"?(i+j+L)%2:(n++%2));else add(SAL,x,y,false,0)})});
+if(mode==="fum")[-30,30].forEach(function(x){gy.forEach(function(y){add(FUM,x,y,false,0)})})}
+var geo=new TH.BufferGeometry();geo.setAttribute("position",new TH.BufferAttribute(new Float32Array(64*6),3));
+hb=new TH.LineSegments(geo,new TH.LineDashedMaterial({color:dark?0xffffff:0x000000,dashSize:.22,gapSize:.16,transparent:true}));hb.frustumCulled=false;root.add(hb)}
+function ease(T){var w=Math.max(0,Math.min(1,(T-.15)/.7));return w*w*(3-2*w)}
+var v1=new TH.Vector3();
+function wp(u,i,out){return out.copy(u.P[i].position).applyMatrix4(u.g.matrix)}
+function upd(T,t){var e=ease(T);
+U.forEach(function(u){var g=u.g;
+g.position.set(u.x+Math.sin(t*1.3+u.ph)*1.1*T,(u.L*(3.5+T*3)+Math.sin(t*1.5+u.ph)*.35*T)-1.9,u.z+Math.cos(t*1.1+u.ph)*1.1*T);
+g.rotation.set(u.r[0]*e*.7+Math.sin(t*1.5+u.ph)*.12*T,u.flip*Math.PI+u.r[1]*e+Math.sin(t*1.7+u.ph)*.2*T,u.r[2]*e*.7);g.updateMatrix()});
+var pos=hb.geometry.attributes.position.array,n=0,op=Math.max(0,1-T*2.2),an=U.filter(function(u){return!u.cat});
+hb.material.opacity=op;
+if(op>.03)U.forEach(function(c){if(!c.cat)return;var N=wp(c,11,new TH.Vector3()),best=null,bd=9;
+an.forEach(function(a){if(a.L!==c.L)return;a.d.o.forEach(function(i){var q=wp(a,i,v1),d=N.distanceTo(q);if(d<bd){bd=d;best=q.clone()}})});
+if(best&&n<64){pos.set([N.x,N.y,N.z,best.x,best.y,best.z],n*6);n++}});
+hb.geometry.setDrawRange(0,n*2);hb.geometry.attributes.position.needsUpdate=true;hb.computeLineDistances();
+document.getElementById("ro").textContent=Math.round((1-T)*100)+"%"}
+var Tin=document.getElementById("T"),cur=0,tgt=0,auto=true,zoom=1,idle=0,vis=true,last=0,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function size(){var w=cv.clientWidth||600,h=Math.round(w*(w<520?1.0:.7));ren.setSize(w,h,false);cv.style.height=h+"px";cam.aspect=w/h;cam.updateProjectionMatrix()}
+function place(){cam.position.set(0,0,34*Math.max(1,1.25/cam.aspect)*zoom);cam.lookAt(0,0,0)}
+addEventListener("resize",size);size();
+var drag=null;
+cv.addEventListener("pointerdown",function(e){drag=[e.clientX,e.clientY];idle=performance.now();cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing"});
+cv.addEventListener("pointermove",function(e){if(!drag)return;root.rotation.y+=(e.clientX-drag[0])*.008;root.rotation.x=Math.max(-1.4,Math.min(1.4,root.rotation.x+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];idle=performance.now()});
+cv.addEventListener("pointerup",function(){drag=null;cv.style.cursor="grab"});
+cv.addEventListener("wheel",function(e){e.preventDefault();zoom=Math.max(.55,Math.min(1.6,zoom*(e.deltaY>0?1.06:.94)));idle=performance.now()},{passive:false});
+Tin.addEventListener("input",function(){auto=false;idle=performance.now();tgt=Tin.value/100});
+function setMode(m){mode=m;build();document.getElementById("ttl").textContent=m==="fum"?"Fumarato de DMT em 3D":"Salicilato de DMT em 3D";document.getElementById("bf").setAttribute("aria-pressed",m==="fum");document.getElementById("bs").setAttribute("aria-pressed",m==="sal")}
+document.getElementById("bf").onclick=function(){setMode("fum")};document.getElementById("bs").onclick=function(){setMode("sal")};
+new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(cv);
+function frame(now){requestAnimationFrame(frame);if(!vis||document.hidden)return;
+var dt=Math.min(.05,(now-last)/1000||0);last=now;
+if(!auto&&now-idle>8000&&!reduce)auto=true;
+if(auto&&!reduce){tgt=.5-.5*Math.cos(now/1000*.3);Tin.value=Math.round(tgt*100)}
+if(!drag&&!reduce&&now-idle>3000)root.rotation.y+=dt*.2;
+cur+=(tgt-cur)*(1-Math.exp(-dt*5));
+place();upd(cur,reduce?0:now/1000);ren.render(sc,cam)}
+if(reduce)auto=false;
+build();requestAnimationFrame(frame)})();
+</script>
+</body>
+</html>
